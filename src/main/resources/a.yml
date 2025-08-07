@@ -1,0 +1,13 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: r1
+              uri: lb://TACHE-SERVICE
+              predicates:
+                  - Path=/tache/**
+
+
+
