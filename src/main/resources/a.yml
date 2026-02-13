@@ -1,13 +1,48 @@
 spring:
   cloud:
     gateway:
-      server:
-        webflux:
-          routes:
-            - id: r1
-              uri: lb://TACHE-SERVICE
-              predicates:
-                  - Path=/tache/**
 
+      # Routes statiques
+      routes:
+        - id: tache-service
+          uri: lb://TACHE-SERVICE
+          predicates:
+            - Path=/TACHE-SERVICE/**
+          filters:
+            - StripPrefix=1
 
+        - id: user-service
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/USER-SERVICE/**
+          filters:
+            - StripPrefix=1
 
+      # Routes dynamiques depuis Eureka
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+
+      # Configuration CORS (pour sécurité supplémentaire)
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:5173"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"  # expose tous les endpoints Actuator
+  metrics:
+    enable:
+      all: true
